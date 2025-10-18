@@ -1,0 +1,247 @@
+﻿@page "/todos"
+@rendermode InteractiveServer
+
+@using TodoApp.Services
+@using TodoApp.Data
+@inject ITodoService TodoService
+@inject ILogger<TodoList> Logger
+
+<PageTitle>Mina Uppgifter</PageTitle>
+
+<div class="container">
+    <h1>📝 Mina Uppgifter</h1>
+
+    @* Felmeddelanden *@
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger" role="alert">
+            <strong>⚠️ Fel:</strong> @errorMessage
+        </div>
+    }
+
+    @* Successmeddelanden *@
+    @if (!string.IsNullOrEmpty(successMessage))
+    {
+        <div class="alert alert-success" role="alert">
+            <strong>✅ Klart:</strong> @successMessage
+        </div>
+    }
+
+    @* Formulär för att lägga till nya todos *@
+    <div class="add-todo">
+        <input type="text"
+               @bind="newTodoTitle"
+               @bind:event="oninput"
+               @onkeyup="HandleKeyUp"
+               placeholder="Lägg till en ny uppgift..."
+               maxlength="200"
+               class="form-control"
+               disabled="@isProcessing" />
+        <button @onclick="AddTodo"
+                disabled="@(string.IsNullOrWhiteSpace(newTodoTitle) || isProcessing)"
+                class="btn btn-primary">
+            @if (isProcessing)
+            {
+                <span class="spinner-border spinner-border-sm" role="status"></span>
+                <span>Väntar...</span>
+            }
+            else
+            {
+                <text>➕ Lägg till</text>
+            }
+        </button>
+    </div>
+
+    @* Laddningsindikator *@
+    @if (isLoading)
+    {
+        <div class="text-center mt-4">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Laddar...</span>
+            </div>
+            <p class="mt-2">Laddar uppgifter...</p>
+        </div>
+    }
+    else if (todos == null || !todos.Any())
+    {
+        <div class="no-todos">
+            <p>📭 Inga uppgifter ännu.</p>
+            <p class="text-muted">Lägg till din första uppgift ovan!</p>
+        </div>
+    }
+    else
+    {
+        <ul class="todo-list">
+            @foreach (var todo in todos)
+            {
+                <li class="@(todo.IsCompleted ? "completed" : "")">
+                    <div class="todo-content">
+                        <input type="checkbox"
+                               checked="@todo.IsCompleted"
+                               @onchange="() => ToggleTodo(todo.Id)"
+                               disabled="@isProcessing"
+                               id="todo-@todo.Id" />
+                        <label for="todo-@todo.Id" class="todo-title">@todo.Title</label>
+                        <small class="todo-date">
+                            📅 @todo.CreatedAt.ToString("yyyy-MM-dd HH:mm")
+                        </small>
+                    </div>
+                    <button @onclick="() => DeleteTodo(todo.Id)"
+                            disabled="@isProcessing"
+                            class="btn btn-danger btn-sm"
+                            title="Ta bort uppgift">
+                        🗑️ Ta bort
+                    </button>
+                </li>
+            }
+        </ul>
+
+        <div class="todo-stats">
+            <small>
+                ⏳ <strong>@todos.Count(t => !t.IsCompleted)</strong> kvar •
+                ✅ <strong>@todos.Count(t => t.IsCompleted)</strong> klara •
+                📊 <strong>@todos.Count</strong> totalt
+            </small>
+        </div>
+    }
+</div>
+
+@code {
+    private List<Todo> todos = new();
+    private string newTodoTitle = string.Empty;
+    private string errorMessage = string.Empty;
+    private string successMessage = string.Empty;
+    private bool isLoading = true;
+    private bool isProcessing = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadTodos();
+    }
+
+    private async Task LoadTodos()
+    {
+        try
+        {
+            isLoading = true;
+            errorMessage = string.Empty;
+            todos = await TodoService.GetAllTodosAsync();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Fel vid laddning av todos");
+            errorMessage = "Kunde inte ladda uppgifterna. Försök igen.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task AddTodo()
+    {
+        if (string.IsNullOrWhiteSpace(newTodoTitle))
+            return;
+
+        try
+        {
+            isProcessing = true;
+            errorMessage = string.Empty;
+            successMessage = string.Empty;
+
+            await TodoService.CreateTodoAsync(newTodoTitle);
+            newTodoTitle = string.Empty;
+            successMessage = "Uppgift tillagd!";
+
+            await LoadTodos();
+
+            _ = Task.Run(async () =>
+            {
+                await Task.Delay(3000);
+                successMessage = string.Empty;
+                await InvokeAsync(StateHasChanged);
+            });
+        }
+        catch (ArgumentException ex)
+        {
+            errorMessage = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Fel vid tillägg av todo");
+            errorMessage = "Kunde inte lägga till uppgiften. Försök igen.";
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+    private async Task ToggleTodo(int id)
+    {
+        try
+        {
+            isProcessing = true;
+            errorMessage = string.Empty;
+
+            var success = await TodoService.ToggleTodoAsync(id);
+            if (!success)
+                errorMessage = "Kunde inte uppdatera uppgiften.";
+
+            await LoadTodos();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Fel vid toggle av todo {Id}", id);
+            errorMessage = "Kunde inte uppdatera uppgiften. Försök igen.";
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+    private async Task DeleteTodo(int id)
+    {
+        try
+        {
+            isProcessing = true;
+            errorMessage = string.Empty;
+
+            var success = await TodoService.DeleteTodoAsync(id);
+            if (!success)
+            {
+                errorMessage = "Kunde inte ta bort uppgiften.";
+            }
+            else
+            {
+                successMessage = "Uppgift borttagen!";
+                _ = Task.Run(async () =>
+                {
+                    await Task.Delay(2000);
+                    successMessage = string.Empty;
+                    await InvokeAsync(StateHasChanged);
+                });
+            }
+
+            await LoadTodos();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Fel vid borttagning av todo {Id}", id);
+            errorMessage = "Kunde inte ta bort uppgiften. Försök igen.";
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+    private async Task HandleKeyUp(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && !string.IsNullOrWhiteSpace(newTodoTitle))
+        {
+            await AddTodo();
+        }
+    }
+}

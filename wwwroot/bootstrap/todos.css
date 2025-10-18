@@ -1,0 +1,329 @@
+﻿/* ====================
+   CONTAINER OCH LAYOUT
+   ==================== */
+
+/* Huvudcontainer för hela todo-appen */
+.container {
+    max-width: 800px; /* Max bredd 800px */
+    margin: 2rem auto; /* Centrera och ge utrymme ovanför */
+    padding: 0 1rem; /* Inre padding på sidorna */
+}
+
+    /* Huvudrubrik */
+    .container h1 {
+        color: #333; /* Mörkgrå färg */
+        margin-bottom: 2rem; /* Utrymme under rubriken */
+        font-size: 2rem; /* Större text */
+        text-align: center; /* Centrera texten */
+    }
+
+/* ====================
+   FORMULÄR FÖR NY TODO
+   ==================== */
+
+/* Container för input och knapp */
+.add-todo {
+    display: flex; /* Flexbox layout */
+    gap: 0.5rem; /* Mellanrum mellan elementen */
+    margin-bottom: 2rem; /* Utrymme under */
+}
+
+    /* Input-fält för nya todos */
+    .add-todo input {
+        flex: 1; /* Ta upp allt tillgängligt utrymme */
+        padding: 0.75rem; /* Inre padding */
+        border: 2px solid #ddd; /* Grå ram */
+        border-radius: 8px; /* Rundade hörn */
+        font-size: 1rem; /* Normal textstorlek */
+        transition: border-color 0.3s; /* Mjuk övergång för ram-färg */
+    }
+
+        /* När användaren fokuserar på input-fältet */
+        .add-todo input:focus {
+            outline: none; /* Ta bort standard outline */
+            border-color: #007bff; /* Blå ram */
+        }
+
+        /* Input när den är disabled */
+        .add-todo input:disabled {
+            background-color: #f5f5f5; /* Ljusgrå bakgrund */
+            cursor: not-allowed; /* Visar "förbjuden"-cursor */
+        }
+
+    /* Lägg till-knappen */
+    .add-todo button {
+        padding: 0.75rem 1.5rem; /* Inre padding */
+        background-color: #007bff; /* Blå bakgrund */
+        color: white; /* Vit text */
+        border: none; /* Ingen ram */
+        border-radius: 8px; /* Rundade hörn */
+        font-size: 1rem; /* Normal textstorlek */
+        cursor: pointer; /* Pekare-cursor */
+        transition: background-color 0.3s; /* Mjuk färgövergång */
+        white-space: nowrap; /* Ingen radbrytning */
+    }
+
+        /* Knappen när man hovrar över den */
+        .add-todo button:hover:not(:disabled) {
+            background-color: #0056b3; /* Mörkare blå */
+        }
+
+        /* Knappen när den är disabled */
+        .add-todo button:disabled {
+            background-color: #ccc; /* Grå bakgrund */
+            cursor: not-allowed; /* Förbjuden-cursor */
+        }
+
+/* ====================
+   TODO-LISTA
+   ==================== */
+
+/* Huvudlistan för todos */
+.todo-list {
+    list-style: none; /* Ta bort bullet points */
+    padding: 0; /* Ingen padding */
+    margin: 0; /* Ingen margin */
+}
+
+    /* Varje todo-item i listan */
+    .todo-list li {
+        display: flex; /* Flexbox för layout */
+        align-items: center; /* Centrera vertikalt */
+        justify-content: space-between; /* Sprid ut innehållet */
+        padding: 1rem; /* Inre padding */
+        border-bottom: 1px solid #e0e0e0; /* Tunn grå linje under */
+        transition: background-color 0.2s; /* Mjuk bakgrundsfärgövergång */
+        gap: 1rem; /* Mellanrum mellan element */
+    }
+
+        /* Hover-effekt på todo-items */
+        .todo-list li:hover {
+            background-color: #f8f9fa; /* Ljusgrå bakgrund */
+        }
+
+        /* Todo-items som är klara */
+        .todo-list li.completed {
+            opacity: 0.6; /* Lite genomskinlig */
+        }
+
+/* Container för checkbox, titel och datum */
+.todo-content {
+    display: flex; /* Flexbox */
+    align-items: center; /* Centrera vertikalt */
+    gap: 0.75rem; /* Mellanrum mellan element */
+    flex: 1; /* Ta upp tillgängligt utrymme */
+    min-width: 0; /* Tillåt innehållet att krympa */
+}
+
+    /* Checkbox för att markera todo som klar */
+    .todo-content input[type="checkbox"] {
+        width: 24px; /* Bredd */
+        height: 24px; /* Höjd */
+        cursor: pointer; /* Pekare-cursor */
+        flex-shrink: 0; /* Förhindra krympning */
+    }
+
+        /* Checkbox när den är disabled */
+        .todo-content input[type="checkbox"]:disabled {
+            cursor: not-allowed; /* Förbjuden-cursor */
+        }
+
+    /* Label för checkbox (titeln) */
+    .todo-content label {
+        flex: 1; /* Ta upp tillgängligt utrymme */
+        cursor: pointer; /* Pekare-cursor */
+        word-break: break-word; /* Bryt långa ord */
+        margin: 0; /* Ingen margin */
+    }
+
+/* Titel på todo */
+.todo-title {
+    font-size: 1rem; /* Normal storlek */
+    color: #333; /* Mörkgrå */
+    transition: color 0.2s; /* Mjuk färgövergång */
+}
+
+/* Titel när todo:n är klar */
+.completed .todo-title {
+    text-decoration: line-through; /* Genomstruken text */
+    color: #888; /* Ljusare grå */
+}
+
+/* Datum när todo:n skapades */
+.todo-date {
+    color: #888; /* Grå text */
+    font-size: 0.85rem; /* Mindre text */
+    white-space: nowrap; /* Ingen radbrytning */
+    flex-shrink: 0; /* Förhindra krympning */
+}
+
+/* Ta bort-knappen */
+.todo-list button {
+    padding: 0.5rem 1rem; /* Inre padding */
+    background-color: #dc3545; /* Röd bakgrund */
+    color: white; /* Vit text */
+    border: none; /* Ingen ram */
+    border-radius: 6px; /* Rundade hörn */
+    font-size: 0.875rem; /* Lite mindre text */
+    cursor: pointer; /* Pekare-cursor */
+    transition: background-color 0.3s; /* Mjuk färgövergång */
+    white-space: nowrap; /* Ingen radbrytning */
+    flex-shrink: 0; /* Förhindra krympning */
+}
+
+    /* Ta bort-knappen när man hovrar */
+    .todo-list button:hover:not(:disabled) {
+        background-color: #c82333; /* Mörkare röd */
+    }
+
+    /* Ta bort-knappen när den är disabled */
+    .todo-list button:disabled {
+        background-color: #ccc; /* Grå */
+        cursor: not-allowed; /* Förbjuden-cursor */
+    }
+
+/* ====================
+   MEDDELANDEN
+   ==================== */
+
+/* Meddelande när det inte finns några todos */
+.no-todos {
+    text-align: center; /* Centrera text */
+    color: #888; /* Grå text */
+    padding: 3rem 1rem; /* Padding runt om */
+    font-size: 1.1rem; /* Lite större text */
+}
+
+    .no-todos p {
+        margin: 0.5rem 0; /* Mellanrum mellan paragrafer */
+    }
+
+/* Statistik-ruta längst ner */
+.todo-stats {
+    margin-top: 1.5rem; /* Utrymme ovanför */
+    padding-top: 1rem; /* Inre padding ovanför */
+    border-top: 2px solid #e0e0e0; /* Övre ram */
+    text-align: center; /* Centrera text */
+    color: #666; /* Mörkgrå text */
+    font-size: 0.95rem; /* Lite mindre text */
+}
+
+/* ====================
+   ALERTS (FEL/SUCCESS)
+   ==================== */
+
+/* Bas-stil för alla alerts */
+.alert {
+    margin-bottom: 1rem; /* Utrymme under */
+    padding: 1rem; /* Inre padding */
+    border-radius: 8px; /* Rundade hörn */
+    font-size: 0.95rem; /* Lite mindre text */
+}
+
+/* Felmeddelande (röd) */
+.alert-danger {
+    background-color: #f8d7da; /* Ljusröd bakgrund */
+    color: #721c24; /* Mörkröd text */
+    border: 1px solid #f5c6cb; /* Röd ram */
+}
+
+/* Success-meddelande (grön) */
+.alert-success {
+    background-color: #d4edda; /* Ljusgrön bakgrund */
+    color: #155724; /* Mörkgrön text */
+    border: 1px solid #c3e6cb; /* Grön ram */
+}
+
+/* ====================
+   SPINNER (LADDNING)
+   ==================== */
+
+/* Laddningsindikator */
+.text-center {
+    text-align: center; /* Centrera innehåll */
+}
+
+.spinner-border {
+    display: inline-block; /* Inline block */
+    width: 2rem; /* Bredd */
+    height: 2rem; /* Höjd */
+    border: 0.25em solid currentColor; /* Ram med nuvarande färg */
+    border-right-color: transparent; /* Höger sida transparent */
+    border-radius: 50%; /* Rund form */
+    animation: spinner-border 0.75s linear infinite; /* Animation */
+}
+
+/* Mindre spinner */
+.spinner-border-sm {
+    width: 1rem; /* Mindre bredd */
+    height: 1rem; /* Mindre höjd */
+    border-width: 0.15em; /* Tunnare ram */
+}
+
+/* Blå spinner */
+.text-primary {
+    color: #007bff !important; /* Blå färg */
+}
+
+/* Dold text (för screen readers) */
+.visually-hidden {
+    position: absolute; /* Absolut position */
+    width: 1px; /* Minimal bredd */
+    height: 1px; /* Minimal höjd */
+    padding: 0; /* Ingen padding */
+    margin: -1px; /* Negativ margin */
+    overflow: hidden; /* Dölj overflow */
+    clip: rect(0, 0, 0, 0); /* Clip till 0 */
+    white-space: nowrap; /* Ingen radbrytning */
+    border: 0; /* Ingen ram */
+}
+
+/* Animation för spinner */
+@keyframes spinner-border {
+    to {
+        transform: rotate(360deg); /* Rotera 360 grader */
+    }
+}
+
+/* ====================
+   RESPONSIV DESIGN
+   ==================== */
+
+/* För mindre skärmar (mobil) */
+@media (max-width: 768px) {
+    .container {
+        padding: 0 0.5rem; /* Mindre padding */
+    }
+
+        .container h1 {
+            font-size: 1.5rem; /* Mindre rubrik */
+        }
+
+    .add-todo {
+        flex-direction: column; /* Stack input och knapp vertikalt */
+    }
+
+        .add-todo button {
+            width: 100%; /* Knappen tar full bredd */
+        }
+
+    .todo-list li {
+        flex-direction: column; /* Stack innehållet vertikalt */
+        align-items: flex-start; /* Vänsterjustera */
+    }
+
+    .todo-list button {
+        width: 100%; /* Knappen tar full bredd */
+        margin-top: 0.5rem; /* Utrymme ovanför */
+    }
+
+    .todo-content {
+        width: 100%; /* Full bredd */
+        flex-wrap: wrap; /* Tillåt radbrytning */
+    }
+
+    .todo-date {
+        width: 100%; /* Full bredd */
+        margin-top: 0.25rem; /* Utrymme ovanför */
+    }
+}
